@@ -23,27 +23,35 @@ const Navbar: React.FC = () => {
       } else {
         setIsScrolled(false);
       }
-
-      // Determine active section on scroll
-      const sections = ['hero', 'about', 'menu', 'why-choose-us', 'gallery', 'testimonials', 'reservation'];
-      const scrollPosition = window.scrollY + 120; // Offset for navbar
-
-      for (const section of sections) {
-        const el = document.getElementById(section);
-        if (el) {
-          const top = el.offsetTop;
-          const height = el.offsetHeight;
-          if (scrollPosition >= top && scrollPosition < top + height) {
-            setActiveSection(section);
-            break;
-          }
-        }
-      }
     };
 
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
+
+    // Use IntersectionObserver for performant active section tracking without layout thrashing
+    const sections = ['hero', 'about', 'menu', 'why-choose-us', 'gallery', 'testimonials', 'reservation'];
+    const observers: IntersectionObserver[] = [];
+
+    sections.forEach((sectionId) => {
+      const el = document.getElementById(sectionId);
+      if (el) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                setActiveSection(sectionId);
+              }
+            });
+          },
+          { rootMargin: '-30% 0px -60% 0px' }
+        );
+        observer.observe(el);
+        observers.push(observer);
+      }
+    });
+
     return () => {
       window.removeEventListener('scroll', handleScroll);
+      observers.forEach((obs) => obs.disconnect());
     };
   }, []);
 
