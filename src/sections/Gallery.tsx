@@ -33,6 +33,7 @@ const galleryItems = [
 const Gallery: React.FC = () => {
   const [lightboxImage, setLightboxImage] = useState<string | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
     if (!lightboxImage) return;
@@ -44,6 +45,11 @@ const Gallery: React.FC = () => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setLightboxImage(null);
+      } else if (e.key === 'Tab') {
+        // Trap: the close button is the dialog's only focusable element, so
+        // Tab always lands back on it. Revisit if the dialog gains other controls.
+        e.preventDefault();
+        closeButtonRef.current?.focus();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -51,6 +57,8 @@ const Gallery: React.FC = () => {
     return () => {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', handleKeyDown);
+      // Return focus to the thumbnail that opened the lightbox.
+      triggerRef.current?.focus();
     };
   }, [lightboxImage]);
 
@@ -65,7 +73,10 @@ const Gallery: React.FC = () => {
             <button
               type="button"
               key={index}
-              onClick={() => setLightboxImage(item.url)}
+              onClick={(e) => {
+                triggerRef.current = e.currentTarget;
+                setLightboxImage(item.url);
+              }}
               className="relative group aspect-4/3 overflow-hidden rounded-xl cursor-pointer border border-zinc-800 shadow-lg text-left"
               aria-label={`Expand ${item.title}`}
             >

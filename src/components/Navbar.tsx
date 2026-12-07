@@ -80,15 +80,16 @@ const Navbar: React.FC = () => {
       <Container>
         <div className="flex items-center justify-between">
           {/* Logo Brand */}
-          <div
-            className="flex items-center space-x-2 text-white cursor-pointer group"
+          <button
+            type="button"
             onClick={() => scrollToSection('hero')}
+            className="flex items-center space-x-2 text-white cursor-pointer group"
           >
             <Utensils className="h-6 w-6 text-gold-500 group-hover:rotate-12 transition-transform duration-300" />
             <span className="text-xl md:text-2xl font-serif font-bold tracking-wide uppercase">
               The <span className="text-gold-500">Gilded</span> Spoon
             </span>
-          </div>
+          </button>
 
           {/* Desktop Nav Items */}
           <ul className="hidden md:flex items-center space-x-8">
@@ -127,6 +128,8 @@ const Navbar: React.FC = () => {
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               className="text-zinc-400 hover:text-white focus:outline-none p-1"
               aria-label="Toggle menu"
+              aria-expanded={isMobileMenuOpen}
+              aria-controls="mobile-menu"
             >
               {isMobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
             </button>
@@ -136,7 +139,7 @@ const Navbar: React.FC = () => {
 
       {/* Mobile Drawer Overlay */}
       {isMobileMenuOpen && (
-        <div className="fixed inset-0 top-[72px] bg-zinc-950/95 backdrop-blur-lg z-40 md:hidden animate-fade-in-up border-t border-zinc-900">
+        <div id="mobile-menu" className="fixed inset-0 top-[72px] bg-zinc-950/95 backdrop-blur-lg z-40 md:hidden animate-fade-in-up border-t border-zinc-900">
           <Container className="py-8">
             <ul className="flex flex-col space-y-6">
               {navItems.map((item) => (
