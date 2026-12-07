@@ -16,8 +16,16 @@ interface ReservationRecord {
 
 const LOCAL_STORAGE_KEY = 'gilded_spoon_reservations';
 
+// Shared field styling: red border when invalid, gold on focus.
+const inputClass = (error?: string) =>
+  `bg-zinc-900/40 border ${
+    error ? 'border-red-500/80 focus:border-red-500' : 'border-zinc-800 focus:border-gold-500/50'
+  } focus:ring-1 focus:ring-gold-500/50 rounded-lg px-4 py-3 text-sm text-zinc-100 font-sans outline-none placeholder-zinc-600 transition-all`;
+
 const ReservationCTA: React.FC = () => {
-  const todayStr = new Date().toISOString().split('T')[0];
+  // Local calendar date, not UTC: toISOString() lets UTC+ zones book yesterday and blocks UTC− zones from booking today.
+  const now = new Date();
+  const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 
   const [formData, setFormData] = useState({
     name: '',
@@ -31,6 +39,7 @@ const ReservationCTA: React.FC = () => {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success'>('idle');
   const [bookingRef, setBookingRef] = useState<string>('');
+  const [persisted, setPersisted] = useState<boolean>(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -109,7 +118,7 @@ const ReservationCTA: React.FC = () => {
     setErrors({});
     setStatus('submitting');
 
-    const generatedRef = `GS-${Math.random().toString(36).substring(2, 7).toUpperCase()}`;
+    const generatedRef = `GS-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
 
     // Simulate network processing with clean unmount handling
     timerRef.current = setTimeout(() => {
@@ -124,15 +133,27 @@ const ReservationCTA: React.FC = () => {
         createdAt: new Date().toISOString(),
       };
 
+      let saved = false;
       try {
         const existingData = localStorage.getItem(LOCAL_STORAGE_KEY);
-        const parsed: ReservationRecord[] = existingData ? JSON.parse(existingData) : [];
+        let parsed: ReservationRecord[] = [];
+        if (existingData) {
+          try {
+            const value: unknown = JSON.parse(existingData);
+            if (Array.isArray(value)) parsed = value as ReservationRecord[];
+            // Corrupt entry: drop it and keep the new booking instead of losing both.
+          } catch {
+            parsed = [];
+          }
+        }
         localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify([newBooking, ...parsed]));
+        saved = true;
       } catch {
-        // Safe fallback if localStorage is disabled or quota exceeded
+        // localStorage disabled or quota exceeded; WhatsApp below is the real delivery path.
       }
 
       setBookingRef(generatedRef);
+      setPersisted(saved);
       setStatus('success');
     }, 1200);
   };
@@ -176,7 +197,7 @@ const ReservationCTA: React.FC = () => {
           <p className="text-gold-500 text-lg font-semibold tracking-wider uppercase mb-2">Book A Table</p>
           <h2 className="text-4xl md:text-5xl font-serif font-bold text-white tracking-wide">Make A Reservation</h2>
           <p className="text-zinc-400 font-light mt-4 max-w-xl mx-auto leading-relaxed text-sm">
-            Join us for an unforgettable dining experience. Secure your table below. For parties larger than 8, please contact our concierge directly.
+            Join us for an unforgettable dining experience. Request your table below. For parties larger than 8, please contact our concierge directly.
           </p>
         </div>
 
@@ -193,11 +214,11 @@ const ReservationCTA: React.FC = () => {
               Booking Ref: {bookingRef}
             </span>
 
-            <h3 className="text-2xl font-serif font-bold text-white mb-4">Table Reserved Successfully</h3>
+            <h3 className="text-2xl font-serif font-bold text-white mb-4">Reservation Request Ready</h3>
 
             <div className="text-zinc-300 font-light text-sm space-y-2 mb-8 leading-relaxed max-w-md mx-auto">
               <p>
-                Thank you, <strong className="text-white font-medium">{formData.name}</strong>. Your reservation for a party of <strong className="text-white font-medium">{formData.guests}</strong> is recorded.
+                Thank you, <strong className="text-white font-medium">{formData.name}</strong>. Your request for a party of <strong className="text-white font-medium">{formData.guests}</strong> is ready to send.
               </p>
               <div className="bg-zinc-900/80 py-3 px-6 rounded-lg border border-zinc-800 text-gold-400 font-sans tracking-wide inline-flex items-center gap-2 mt-4">
                 <Calendar className="h-4 w-4 text-gold-500" />
@@ -207,7 +228,9 @@ const ReservationCTA: React.FC = () => {
                 <span>{formData.time}</span>
               </div>
               <p className="text-xs text-zinc-400 mt-4 leading-relaxed">
-                A confirmation has been saved to your local session and dispatched to our table management system. You may also notify our concierge directly via WhatsApp.
+                {persisted
+                  ? 'Saved on this device only — nothing reaches the restaurant yet. Tap Notify via WhatsApp below to send it to our concierge.'
+                  : 'Not saved on this device (browser storage unavailable). Tap Notify via WhatsApp below — that is the only way it reaches us.'}
               </p>
             </div>
 
@@ -251,9 +274,7 @@ const ReservationCTA: React.FC = () => {
                   required
                   aria-invalid={!!errors.name}
                   aria-describedby={errors.name ? 'name-error' : undefined}
-                  className={`bg-zinc-900/40 border ${
-                    errors.name ? 'border-red-500/80 focus:border-red-500' : 'border-zinc-800 focus:border-gold-500/50'
-                  } focus:ring-1 focus:ring-gold-500/50 rounded-lg px-4 py-3 text-sm text-zinc-100 font-sans outline-none placeholder-zinc-600 transition-all`}
+                  className={inputClass(errors.name)}
                 />
                 {errors.name && (
                   <p id="name-error" className="text-red-400 text-xs flex items-center gap-1 mt-1">
@@ -279,9 +300,7 @@ const ReservationCTA: React.FC = () => {
                   required
                   aria-invalid={!!errors.email}
                   aria-describedby={errors.email ? 'email-error' : undefined}
-                  className={`bg-zinc-900/40 border ${
-                    errors.email ? 'border-red-500/80 focus:border-red-500' : 'border-zinc-800 focus:border-gold-500/50'
-                  } focus:ring-1 focus:ring-gold-500/50 rounded-lg px-4 py-3 text-sm text-zinc-100 font-sans outline-none placeholder-zinc-600 transition-all`}
+                  className={inputClass(errors.email)}
                 />
                 {errors.email && (
                   <p id="email-error" className="text-red-400 text-xs flex items-center gap-1 mt-1">
@@ -309,9 +328,7 @@ const ReservationCTA: React.FC = () => {
                   required
                   aria-invalid={!!errors.phone}
                   aria-describedby={errors.phone ? 'phone-error' : undefined}
-                  className={`bg-zinc-900/40 border ${
-                    errors.phone ? 'border-red-500/80 focus:border-red-500' : 'border-zinc-800 focus:border-gold-500/50'
-                  } focus:ring-1 focus:ring-gold-500/50 rounded-lg px-4 py-3 text-sm text-zinc-100 font-sans outline-none placeholder-zinc-600 transition-all`}
+                  className={inputClass(errors.phone)}
                 />
                 {errors.phone && (
                   <p id="phone-error" className="text-red-400 text-xs flex items-center gap-1 mt-1">
@@ -367,9 +384,7 @@ const ReservationCTA: React.FC = () => {
                   required
                   aria-invalid={!!errors.date}
                   aria-describedby={errors.date ? 'date-error' : undefined}
-                  className={`bg-zinc-900/40 border ${
-                    errors.date ? 'border-red-500/80 focus:border-red-500' : 'border-zinc-800 focus:border-gold-500/50'
-                  } focus:ring-1 focus:ring-gold-500/50 rounded-lg px-4 py-3 text-sm text-zinc-100 font-sans outline-none transition-all cursor-pointer`}
+                  className={`${inputClass(errors.date)} cursor-pointer`}
                 />
                 {errors.date && (
                   <p id="date-error" className="text-red-400 text-xs flex items-center gap-1 mt-1">

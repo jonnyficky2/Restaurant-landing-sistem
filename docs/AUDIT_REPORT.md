@@ -2,6 +2,8 @@
 
 Dokumen ini memuat hasil evaluasi dan audit komprehensif terhadap arsitektur, kualitas kode, aksesibilitas, performa, dan keselarasan dengan [Project Principles](./00_STRATEGY/01_Project_Principles.md).
 
+> **⚠ Status 2026-12-05:** Temuan #1–#5 pada laporan ini sudah diperbaiki di kode (penyimpanan + disclaimer jujur + jalur WhatsApp, `min` tanggal, scroll listener pasif + `IntersectionObserver`, tombol `<button>` galeri/hero + scroll lock, subtitle `<p>`). Kondisi terkini — termasuk yang **belum** diperbaiki — ada di [AUDIT_2026-12-05.md](./AUDIT_2026-12-05.md).
+
 ---
 
 ## 1. Executive Summary
@@ -10,8 +12,8 @@ Dokumen ini memuat hasil evaluasi dan audit komprehensif terhadap arsitektur, ku
 |---|---|---|
 | **Tech Stack** | Modern (React 19, Vite, Tailwind CSS v4, TS) | Build cepat (~190ms), dependencies mutakhir |
 | **Visual & UI Quality** | Sangat Baik (Aesthetic Luxury Dining) | Tipografi Playfair Display & Inter serasi |
-| **Functional Integrity** | Perlu Perbaikan (Kritis) | Data reservasi belum tersimpan/diteruskan |
-| **Accessibility (a11y)** | Cukup (Butuh Peningkatan) | Heading tidak urut, gallery item butuh keyboard a11y |
+| **Functional Integrity** | Sebagian Baik | Tersimpan di localStorage + jalur WhatsApp jujur (2026-12-05); belum ada backend |
+| **Accessibility (a11y)** | Cukup (Butuh Peningkatan) | Heading & tombol galeri sudah benar; sisa: keyboard navbar & fokus lightbox ([AUDIT_2026-12-05](./AUDIT_2026-12-05.md) #9, #10) |
 | **Architecture (Multi-Client)**| Belum Terpisah | Data masih hardcoded di masing-masing TSX |
 | **Testing & CI/CD** | Belum Ada | Belum ada unit test dan verifikasi lint di CI |
 

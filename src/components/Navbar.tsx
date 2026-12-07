@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import Container from './Container';
+import { scrollToId } from '../lib/scroll';
 import { Menu, X, Utensils } from 'lucide-react';
 
 const Navbar: React.FC = () => {
@@ -57,10 +58,7 @@ const Navbar: React.FC = () => {
 
   const scrollToSection = (id: string) => {
     setIsMobileMenuOpen(false);
-    const section = document.getElementById(id);
-    if (section) {
-      section.scrollIntoView({ behavior: 'smooth' });
-    }
+    scrollToId(id);
   };
 
   const navItems = [

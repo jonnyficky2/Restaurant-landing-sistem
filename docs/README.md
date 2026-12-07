@@ -19,6 +19,7 @@ graph TD;
 |---|---|---|
 | **[01_Project_Principles.md](./00_STRATEGY/01_Project_Principles.md)** | 14 Prinsip Fondasi Proyek (Konstitusi Sistem) | Active |
 | **[AUDIT_REPORT.md](./AUDIT_REPORT.md)** | Laporan evaluasi menyeluruh kualitas kode, a11y, dan performa | Active |
+| **[AUDIT_2026-12-05.md](./AUDIT_2026-12-05.md)** | Catatan audit terbaru (17 temuan + urutan perbaikan) | Active |
 | **[ROADMAP.md](./ROADMAP.md)** | Peta jalan rilis dan milestone rekayasa perangkat lunak | Active |
 | **[TASK_BOARD.md](./project/TASK_BOARD.md)** | Papan kendali operasional task harian (Single Source of Truth) | Active |
 | **[DEFINITION_OF_DONE.md](./DEFINITION_OF_DONE.md)** | Kriteria standar kualitas sebelum task dianggap selesai (DONE) | Active |

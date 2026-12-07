@@ -40,6 +40,17 @@
   }
 }
 
+/* Hero image zoom — animate-[zoom-out_20s_infinite_alternate] in Hero.tsx.
+   Kept outside @theme so Tailwind can't tree-shake it as "unused". */
+@keyframes zoom-out {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.1);
+  }
+}
+
 /* Custom CSS utilities and overrides */
 @layer base {
   html {

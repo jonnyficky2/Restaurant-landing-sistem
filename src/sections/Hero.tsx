@@ -1,16 +1,10 @@
 import React from 'react';
 import Container from '../components/Container';
 import Button from '../components/Button';
+import { scrollToId } from '../lib/scroll';
 import { ChevronDown } from 'lucide-react';
 
 const Hero: React.FC = () => {
-  const scrollToReservation = () => {
-    const section = document.getElementById('reservation');
-    if (section) {
-      section.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
-
   return (
     <section 
       id="hero" 
@@ -54,17 +48,14 @@ const Hero: React.FC = () => {
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
           <Button 
             variant="primary" 
-            onClick={scrollToReservation}
+            onClick={() => scrollToId('reservation')}
             className="shadow-xl"
           >
             Book A Table
           </Button>
           <Button 
             variant="secondary"
-            onClick={() => {
-              const el = document.getElementById('menu');
-              if (el) el.scrollIntoView({ behavior: 'smooth' });
-            }}
+            onClick={() => scrollToId('menu')}
           >
             Explore Menu
           </Button>
@@ -74,10 +65,7 @@ const Hero: React.FC = () => {
       {/* Animated Scroll Down Indicator */}
       <button
         type="button"
-        onClick={() => {
-          const el = document.getElementById('about');
-          if (el) el.scrollIntoView({ behavior: 'smooth' });
-        }}
+        onClick={() => scrollToId('about')}
         className="absolute bottom-8 left-1/2 transform -translate-x-1/2 z-10 flex flex-col items-center cursor-pointer text-zinc-400 hover:text-gold-500 transition-colors duration-300"
         aria-label="Scroll to discover more about The Gilded Spoon"
       >
